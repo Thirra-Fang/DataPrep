@@ -1,0 +1,75 @@
+{
+  "schema": "dataprep_pipeline",
+  "version": 1,
+  "steps": [
+    {
+      "step_id": "smoothing",
+      "params": {
+        "process_feature": "Output_Value",
+        "alpha": 0.85
+      }
+    },
+    {
+      "step_id": "mark_data",
+      "params": {
+        "identify_feature": "Output_Value",
+        "lower_bound": 10.0
+      }
+    },
+    {
+      "step_id": "trim_startup_shutdown",
+      "params": {
+        "trim_front": 15,
+        "trim_back": 10
+      }
+    },
+    {
+      "step_id": "physical_outlier",
+      "params": {
+        "identify_feature": "Sensor_B",
+        "lower_bound": 0.0,
+        "upper_bound": 40.0
+      }
+    },
+    {
+      "step_id": "new_entry",
+      "params": {
+        "new_feature_name": "Sensor_Diff",
+        "operation": "subtract",
+        "formula": "x0 - x1",
+        "feature_columns": [
+          "Sensor_A",
+          "Sensor_B"
+        ]
+      }
+    },
+    {
+      "step_id": "new_entry",
+      "params": {
+        "new_feature_name": "Efficiency_Ratio",
+        "operation": "ratio_safe",
+        "formula": "x0 - x1",
+        "feature_columns": [
+          "Load_Index",
+          "Output_Value"
+        ]
+      }
+    },
+    {
+      "step_id": "statistical_outlier",
+      "params": {
+        "identify_feature": "Output_Value",
+        "sigma_factor": 3.0
+      }
+    },
+    {
+      "step_id": "steady_state",
+      "params": {
+        "identify_feature": "Output_Value",
+        "window_size": 20,
+        "threshold": 0.05,
+        "b_relative": true
+      }
+    }
+  ]
+}
